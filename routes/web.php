@@ -10,6 +10,9 @@ Route::get('/', function () {
     return Inertia::render('welcome');
 })->name('home');
 
+// Keep the Nextcloud installation outside the Laravel application.
+Route::redirect('/snc', '/snc/');
+
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', function () {
         return Inertia::render('dashboard');
