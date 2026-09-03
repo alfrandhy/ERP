@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use App\Http\Requests\ProjectFormRequest;
 use Illuminate\Support\Facades\Log;
+use Carbon\Carbon;
 
 class ProjectController extends Controller
 {
@@ -97,7 +98,9 @@ class ProjectController extends Controller
     public function store(ProjectFormRequest $request)
     {
         $validated = $request->validated();
-        $validated['customername'] = Customer::findOrFail($validated['customer_id'])->name;
+        $customer = Customer::findOrFail($validated['customer_id']);
+        $validated['customername'] = $customer->name;
+        $validated['projectcode'] = $this->generateProjectCode($customer, $validated['year'], $validated['podate']);
         Project::create($validated);
 
         return redirect()->route('projects.index')->with('success', 'Project created.');
@@ -137,6 +140,20 @@ class ProjectController extends Controller
         $project->update($validated);
 
         return redirect()->route('projects.index')->with('success', 'Project updated.');
+    }
+
+    private function generateProjectCode(Customer $customer, string $year, string $date): string
+    {
+        $month = Carbon::createFromFormat('Y-m-d', $date)->format('m');
+        $sequence = Project::where('year', $year)->count() + 1;
+        $customerCode = strtoupper(trim($customer->code));
+
+        do {
+            $projectCode = sprintf('%s %s%s%03d', substr($customerCode, 0, 255), substr($year, -2), $month, $sequence);
+            $sequence++;
+        } while (Project::where('projectcode', $projectCode)->exists());
+
+        return $projectCode;
     }
 
     /**

@@ -22,7 +22,7 @@ class ProjectFormRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'projectcode' => ['required', 'string', 'max:255', 'unique:projects,projectcode,' . $this->route('project')?->id],
+            'projectcode' => ['nullable', 'string', 'max:255', 'unique:projects,projectcode,' . $this->route('project')?->id],
             'customer_id' => ['required', 'exists:customers,id'],
             'descriptionwork' => ['required', 'string'],
             'projectcategory' => ['required', 'string', 'max:255'],

@@ -34,12 +34,12 @@ export default function FormUsers({ user }: { user: User }) {
                 <form onSubmit={submit} className="flex max-w-xl flex-col gap-4 rounded-lg border p-5 shadow-sm">
                     <div className="grid gap-2">
                         <label htmlFor="name">Name</label>
-                        <input id="name" value={data.name} onChange={(event) => setData('name', event.target.value)} className="rounded-md border p-2" disabled={processing} />
+                        <input id="name" value={data.name} onChange={(event) => setData('name', event.target.value)} className="rounded-md border border-input bg-background p-2" disabled={processing} />
                         {errors.name && <InputError message={errors.name} />}
                     </div>
                     <div className="grid gap-2">
                         <label htmlFor="email">Email</label>
-                        <input id="email" type="email" value={data.email} onChange={(event) => setData('email', event.target.value)} className="rounded-md border p-2" disabled={processing} />
+                        <input id="email" type="email" value={data.email} onChange={(event) => setData('email', event.target.value)} className="rounded-md border border-input bg-background p-2" disabled={processing} />
                         {errors.email && <InputError message={errors.email} />}
                     </div>
                     <Button type="submit" className="w-fit" disabled={processing}>

@@ -70,7 +70,7 @@ export default function Indexboqs({...props}: { boqs: Boq[] }) {
                 <div className='overflow-hidden rounded-lg border shadow-sm'>
                     <table className="w-full table-auto">
                     <thead>
-                            <tr className="bg-gray-700 text-white">
+                            <tr className="bg-primary text-primary-foreground">
                                 <th className='p-2'>#</th>
                                 <th className='p-2'>Project Code</th>
                                 <th className='p-2'>Part No.</th>

@@ -87,7 +87,7 @@ export default function indexProjects({...props}: { projects: Project[] }) {
                 <div className='overflow-hidden rounded-lg border shadow-sm'>
                     <table className="w-full table-auto">
                     <thead>
-                            <tr className="bg-gray-700 text-white">
+                            <tr className="bg-primary text-primary-foreground">
                                 <th className='p-2'>#</th>
                                 <th className='p-2'>Project Code</th>
                                 <th className='p-2'>Customer</th>
@@ -103,32 +103,32 @@ export default function indexProjects({...props}: { projects: Project[] }) {
                         {projects.length > 0 ? (
                             projects.map((project, index) => (
                                 <tr key={index}>
-                                    <td className='px-2 py-2 text-center border'>{index + 1}</td>
-                                    <td className='px-2 py-2 text-center border'>{project.projectcode}</td>
-                                    <td className='px-2 py-2 text-center border'>{project.customername}</td>
-                                    <td className='px-2 py-2 text-center border'>{project.descriptionwork}</td>
-                                    <td className='px-2 py-2 text-center border'>{project.pono}</td>
-                                    <td className='px-2 py-2 text-center border'>{project.sino}</td>
-                                    <td className='px-2 py-2 text-center border'>{project.created_at}</td>
-                                    <td className='px-2 py-2 text-center border'>{project.updated_at}</td>
-                                    <td className='px-2 py-2 text-center border'>
+                                    <td className='border-border border px-2 py-2 text-center'>{index + 1}</td>
+                                    <td className='border-border border px-2 py-2 text-center'>{project.projectcode}</td>
+                                    <td className='border-border border px-2 py-2 text-center'>{project.customername}</td>
+                                    <td className='border-border border px-2 py-2 text-center'>{project.descriptionwork}</td>
+                                    <td className='border-border border px-2 py-2 text-center'>{project.pono}</td>
+                                    <td className='border-border border px-2 py-2 text-center'>{project.sino}</td>
+                                    <td className='border-border border px-2 py-2 text-center'>{project.created_at}</td>
+                                    <td className='border-border border px-2 py-2 text-center'>{project.updated_at}</td>
+                                    <td className='border-border border px-2 py-2 text-center'>
                                         <Link 
                                             as='button' 
                                             className='bg-sky-500 text-white p-2 rounded-lg cursor-pointer hover:opacity-80' 
-                                            href={route('projects.show', project.id)}>
+                                            href={route('projects.show', project.projectcode)}>
                                             <Eye size={15} />
                                         </Link>
                                         <Link 
                                             as='button' 
                                             className='bg-yellow-500 text-white p-2 rounded-lg cursor-pointer hover:opacity-80' 
-                                            href={route('projects.edit', project.id)}> 
+                                            href={route('projects.edit', project.projectcode)}> 
                                             <PencilIcon size={15} />
                                         </Link>
                                         <Button
                                             className='bg-red-500 text-white p-2 rounded-lg cursor-pointer hover:opacity-80' 
                                             onClick={() => {
                                                 if(confirm('Are You Sure to Delete This Data')) {
-                                                    router.delete(route('projects.destroy', project.id), {
+                                                    router.delete(route('projects.destroy', project.projectcode), {
                                                         preserveScroll: true,
                                                     })
                                                 }

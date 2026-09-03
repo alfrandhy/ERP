@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\BoqController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -15,9 +16,7 @@ Route::get('/', function () {
 Route::redirect('/snc', '/snc/');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('dashboard', function () {
-        return Inertia::render('dashboard');
-    })->name('dashboard');
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
 
     Route::resource('customers', CustomerController::class);
     Route::get('projects/export', [ProjectController::class, 'export'])->name('projects.export');

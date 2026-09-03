@@ -17,7 +17,7 @@ interface ProjectFormData {
     [key: string]: string;
 }
 
-const fields: { name: keyof ProjectFormData; label: string; type?: string }[] = [
+const fields: { name: string; label: string; type?: string }[] = [
     { name: 'projectcategory', label: 'Project Category' }, { name: 'pono', label: 'PO No.' }, { name: 'sino', label: 'SI No.' },
     { name: 'podate', label: 'PO Date', type: 'date' }, { name: 'orderdatereceived', label: 'Order Date Received', type: 'date' }, { name: 'month', label: 'Month' },
     { name: 'year', label: 'Year' }, { name: 'deliverydateaccordingtopo', label: 'Delivery Date According to PO', type: 'date' },
@@ -28,7 +28,7 @@ const fields: { name: keyof ProjectFormData; label: string; type?: string }[] = 
 
 const dateFields = new Set(['podate', 'orderdatereceived', 'deliverydateaccordingtopo', 'deliverydate']);
 
-const valueForInput = (project: Project | undefined, name: keyof ProjectFormData) => {
+const valueForInput = (project: Project | undefined, name: string) => {
     const value = String(project?.[name] ?? '');
     if (!dateFields.has(name) || !value) return value;
     if (/^\d{4}-\d{2}-\d{2}/.test(value)) return value.slice(0, 10);
@@ -40,10 +40,10 @@ export default function FormProject({ project, customers = [], isView = false, i
     const title = isView ? 'Show' : isEdit ? 'Update' : 'Create';
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Project List', href: route('projects.index') },
-        { title: `${title} Project`, href: isEdit && project?.id ? route('projects.edit', project.id) : route('projects.create') },
+        { title: `${title} Project`, href: isEdit && project?.projectcode ? route('projects.edit', project.projectcode) : route('projects.create') },
     ];
-    const value = (name: keyof ProjectFormData) => valueForInput(project, name);
-    const { data, setData, post, put, processing, errors } = useForm<ProjectFormData>({
+    const value = (name: string) => valueForInput(project, name);
+    const { data, setData, post, put, processing, errors } = useForm<Record<string, string>>({
         projectcode: String(project?.projectcode ?? ''), customer_id: String(project?.customer_id ?? ''), descriptionwork: value('descriptionwork'),
         projectcategory: value('projectcategory'), pono: value('pono'), sino: value('sino'), podate: value('podate'),
         orderdatereceived: value('orderdatereceived'), month: value('month'), year: value('year'), deliverydateaccordingtopo: value('deliverydateaccordingtopo'),
@@ -52,7 +52,7 @@ export default function FormProject({ project, customers = [], isView = false, i
     });
     const submit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        if (isEdit && project?.id) put(route('projects.update', project.id)); else post(route('projects.store'));
+        if (isEdit && project?.projectcode) put(route('projects.update', project.projectcode)); else post(route('projects.store'));
     };
 
     return <AppLayout breadcrumbs={breadcrumbs}>
@@ -61,7 +61,7 @@ export default function FormProject({ project, customers = [], isView = false, i
             <Link href={route('projects.index')} className="flex w-fit items-center rounded-lg bg-red-500 p-2 text-white hover:opacity-85"><ArrowLeftIcon className="mr-2" /> Back to List</Link>
             <Card><CardHeader><CardTitle>{title} Project Data</CardTitle></CardHeader><CardContent>
                 <form onSubmit={submit} className="grid gap-5 md:grid-cols-2">
-                    <div className="grid gap-2"><label htmlFor="projectcode">Project Code</label><input id="projectcode" value={data.projectcode} onChange={(event) => setData('projectcode', event.target.value)} className="rounded-md border p-2" disabled={isView || processing} />{errors.projectcode && <InputError message={errors.projectcode} />}</div>
+                    <div className="grid gap-2"><label htmlFor="projectcode">Project Code</label><input id="projectcode" value={data.projectcode} placeholder={isEdit ? '' : 'Generated automatically on save'} className="rounded-md border border-input bg-muted p-2" readOnly disabled={isView || processing} />{errors.projectcode && <InputError message={errors.projectcode} />}</div>
                     <div className="grid gap-2"><label htmlFor="customer_id">Customer</label><select id="customer_id" value={data.customer_id} onChange={(event) => setData('customer_id', event.target.value)} className="rounded-md border p-2" disabled={isView || processing}><option value="">Select customer</option>{customers.map((customer) => <option key={customer.id} value={customer.id}>{customer.name}</option>)}</select>{errors.customer_id && <InputError message={errors.customer_id} />}</div>
                     <div className="grid gap-2 md:col-span-2"><label htmlFor="descriptionwork">Work Description</label><textarea id="descriptionwork" value={data.descriptionwork} onChange={(event) => setData('descriptionwork', event.target.value)} className="rounded-md border p-2" rows={3} disabled={isView || processing} />{errors.descriptionwork && <InputError message={errors.descriptionwork} />}</div>
                     {fields.map((field) => <div key={field.name} className="grid gap-2"><label htmlFor={field.name}>{field.label}</label><input id={field.name} type={field.type ?? 'text'} value={data[field.name]} onChange={(event) => setData(field.name, event.target.value)} className="rounded-md border p-2" disabled={isView || processing} />{errors[field.name] && <InputError message={errors[field.name]} />}</div>)}

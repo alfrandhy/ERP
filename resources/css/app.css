@@ -78,6 +78,7 @@
 }
 
 :root {
+    color-scheme: light;
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
     --card: oklch(1 0 0);
@@ -114,6 +115,7 @@
 }
 
 .dark {
+    color-scheme: dark;
     --background: oklch(0.145 0 0);
     --foreground: oklch(0.985 0 0);
     --card: oklch(0.145 0 0);
@@ -155,5 +157,18 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+
+    input,
+    textarea,
+    select {
+        border-color: var(--input);
+        background-color: var(--background);
+        color: var(--foreground);
+    }
+
+    table td,
+    table th {
+        border-color: var(--border);
     }
 }

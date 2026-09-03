@@ -9,6 +9,11 @@ class Project extends Model
 {
     protected $fillable = ['projectcode', 'customer_id', 'customername', 'descriptionwork', 'projectcategory', 'pono', 'sino', 'podate', 'orderdatereceived', 'month', 'year', 'deliverydateaccordingtopo', 'deliverydate', 'remark', 'location', 'lastpayment', 'top1', 'top2', 'top3', 'top4', 'projectperformance'];
 
+    public function getRouteKeyName(): string
+    {
+        return 'projectcode';
+    }
+
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);

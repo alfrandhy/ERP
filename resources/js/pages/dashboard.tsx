@@ -1,35 +1,27 @@
-import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
+import { AlertTriangle, ArrowUpRight, BriefcaseBusiness, CalendarClock, CheckCircle2, ClipboardList, HardHat, Users, Wrench } from 'lucide-react';
 
-const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'Dashboard',
-        href: '/dashboard',
-    },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Dashboard', href: route('dashboard') }];
+interface DashboardProps { metrics: { projects: number; customers: number; boqs: number; overdue: number; yearProjects: number }; today: string; userCount: number; notifications: { type: string; title: string; detail: string }[]; upcomingProjects: { projectcode: string; customer: string; deliverydate: string; days: number }[]; recentProjects: { projectcode: string; customer: string; category: string; performance: string }[]; }
+const statusTone = (performance: string) => { const value = performance?.toLowerCase(); if (value?.includes('complete') || value?.includes('finish')) return 'text-emerald-700 bg-emerald-50'; if (value?.includes('delay') || value?.includes('problem')) return 'text-red-700 bg-red-50'; return 'text-amber-700 bg-amber-50'; };
 
-export default function Dashboard() {
-    return (
-        <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Dashboard" />
-            <div className="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
-                <div className="grid auto-rows-min gap-4 md:grid-cols-3">
-                    <div className="border-sidebar-border/70 dark:border-sidebar-border relative aspect-video overflow-hidden rounded-xl border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                    <div className="border-sidebar-border/70 dark:border-sidebar-border relative aspect-video overflow-hidden rounded-xl border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                    <div className="border-sidebar-border/70 dark:border-sidebar-border relative aspect-video overflow-hidden rounded-xl border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                </div>
-                <div className="border-sidebar-border/70 dark:border-sidebar-border relative min-h-[100vh] flex-1 overflow-hidden rounded-xl border md:min-h-min">
-                    <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                </div>
-            </div>
-        </AppLayout>
-    );
+export default function Dashboard({ metrics, today, userCount, notifications, upcomingProjects, recentProjects }: DashboardProps) {
+    const stats = [
+        { label: 'Total projects', value: metrics.projects, note: `${metrics.yearProjects} opened this year`, icon: BriefcaseBusiness, tone: 'bg-slate-950 text-white' },
+        { label: 'Customers', value: metrics.customers, note: 'Registered accounts', icon: Users, tone: 'bg-card text-card-foreground' },
+        { label: 'BOQ line items', value: metrics.boqs, note: 'Material records', icon: ClipboardList, tone: 'bg-card text-card-foreground' },
+        { label: 'Overdue', value: metrics.overdue, note: metrics.overdue ? 'Needs attention now' : 'All delivery dates clear', icon: AlertTriangle, tone: metrics.overdue ? 'bg-red-600 text-white' : 'bg-emerald-600 text-white' },
+    ];
+    return <AppLayout breadcrumbs={breadcrumbs}>
+        <Head title="Operations Dashboard" />
+        <div className="min-h-full bg-muted p-4 text-foreground md:p-6"><div className="mx-auto max-w-[1500px] space-y-5">
+            <section className="relative overflow-hidden rounded-2xl bg-slate-950 p-6 text-white shadow-xl dark:bg-slate-900 md:p-8"><div className="absolute right-0 top-0 h-full w-1/3 bg-[linear-gradient(135deg,transparent_35%,rgba(245,158,11,.18)_35%,rgba(245,158,11,.18)_37%,transparent_37%,transparent_54%,rgba(245,158,11,.12)_54%,rgba(245,158,11,.12)_56%,transparent_56%)]" /><div className="relative flex flex-col justify-between gap-8 md:flex-row md:items-end"><div><div className="mb-5 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-amber-400"><HardHat size={16} /> Sabatani Operations</div><h1 className="max-w-2xl text-3xl font-black tracking-tight md:text-5xl">Control room for the work that moves.</h1><p className="mt-3 max-w-xl text-sm text-slate-300">A live view of project load, customer commitments, and delivery risk.</p></div><div className="border-l-2 border-amber-400 pl-4 text-sm text-slate-300"><div className="font-bold text-white">{today}</div><div className="mt-1">{userCount} system users</div></div></div></section>
+            <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{stats.map(({ label, value, note, icon: Icon, tone }) => <div key={label} className={`rounded-xl border border-slate-200 p-5 shadow-sm ${tone}`}><div className="flex items-start justify-between"><span className="text-xs font-bold uppercase tracking-[0.14em] opacity-70">{label}</span><Icon size={20} className="opacity-70" /></div><div className="mt-5 text-4xl font-black">{value}</div><div className="mt-2 text-xs opacity-70">{note}</div></div>)}</section>
+            <div className="grid gap-5 xl:grid-cols-[1.35fr_.65fr]"><section className="rounded-xl border border-border bg-card shadow-sm"><div className="flex items-center justify-between border-b border-border p-5"><div><p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-600">Forward schedule</p><h2 className="mt-1 text-xl font-black">Next 30 days</h2></div><CalendarClock className="text-muted-foreground" /></div><div className="divide-y divide-border">{upcomingProjects.length ? upcomingProjects.map((project) => <Link key={project.projectcode} href={route('projects.show', project.projectcode)} className="flex items-center justify-between gap-4 p-5 transition hover:bg-amber-50 dark:hover:bg-amber-950/20"><div className="min-w-0"><div className="font-bold">{project.projectcode}</div><div className="truncate text-sm text-muted-foreground">{project.customer}</div></div><div className="shrink-0 text-right"><div className="text-sm font-bold">{project.deliverydate}</div><div className="text-xs text-amber-700 dark:text-amber-400">{project.days === 0 ? 'Due today' : `Due in ${project.days} days`}</div></div></Link>) : <div className="p-8 text-center text-sm text-muted-foreground">No upcoming deliveries recorded.</div>}</div></section>
+                <section className="rounded-xl border border-border bg-card shadow-sm"><div className="border-b border-border p-5"><p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-600">Attention queue</p><h2 className="mt-1 text-xl font-black">Important notices</h2></div><div className="space-y-3 p-4">{notifications.map((notice) => <div key={notice.title} className="flex gap-3 rounded-lg bg-muted p-4"><div className={`mt-0.5 ${notice.type === 'critical' ? 'text-red-600 dark:text-red-400' : notice.type === 'warning' ? 'text-amber-600 dark:text-amber-400' : 'text-sky-600 dark:text-sky-400'}`}><Wrench size={18} /></div><div><div className="text-sm font-bold">{notice.title}</div><div className="mt-1 text-xs leading-5 text-muted-foreground">{notice.detail}</div></div></div>)}{!notifications.length && <div className="flex items-center gap-3 p-3 text-sm text-emerald-700 dark:text-emerald-400"><CheckCircle2 size={18} /> No urgent notices.</div>}</div></section></div>
+            <section className="rounded-xl border border-border bg-card shadow-sm"><div className="flex items-center justify-between border-b border-border p-5"><div><p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-600">Project register</p><h2 className="mt-1 text-xl font-black">Recently added</h2></div><Link href={route('projects.index')} className="flex items-center gap-1 text-sm font-bold text-foreground hover:text-amber-600">View all <ArrowUpRight size={16} /></Link></div><div className="overflow-x-auto"><table className="w-full min-w-[600px] text-left text-sm"><thead className="bg-muted text-xs uppercase tracking-wider text-muted-foreground"><tr><th className="px-5 py-3">Project code</th><th className="px-5 py-3">Customer</th><th className="px-5 py-3">Category</th><th className="px-5 py-3">Performance</th></tr></thead><tbody className="divide-y divide-border">{recentProjects.map((project) => <tr key={project.projectcode} className="hover:bg-muted"><td className="px-5 py-4 font-bold"><Link href={route('projects.show', project.projectcode)} className="hover:text-amber-600">{project.projectcode}</Link></td><td className="px-5 py-4 text-muted-foreground">{project.customer || 'Unassigned'}</td><td className="px-5 py-4 text-muted-foreground">{project.category}</td><td className="px-5 py-4"><span className={`rounded-full px-2.5 py-1 text-xs font-bold ${statusTone(project.performance)}`}>{project.performance || 'In progress'}</span></td></tr>)}</tbody></table>{!recentProjects.length && <div className="p-8 text-center text-sm text-muted-foreground">No projects recorded yet.</div>}</div></section>
+        </div></div>
+    </AppLayout>;
 }

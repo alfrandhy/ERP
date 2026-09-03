@@ -40,7 +40,7 @@ export default function IndexUsers({ users }: { users: User[] }) {
                 <div className="overflow-hidden rounded-lg border shadow-sm">
                     <table className="w-full table-auto">
                         <thead>
-                            <tr className="bg-gray-700 text-white">
+                            <tr className="bg-primary text-primary-foreground">
                                 <th className="p-2">#</th>
                                 <th className="p-2 text-left">Name</th>
                                 <th className="p-2 text-left">Email</th>
