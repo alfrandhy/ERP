@@ -10,22 +10,22 @@ import AppLogo from './app-logo';
 const mainNavItems: NavItem[] = [
     {
         title: 'Dashboard',
-        href: '/dashboard',
+        href: route('dashboard'),
         icon: LucideHome,
     },
     {
         title: 'BOQ Data',
-        href: '/boqs',
+        href: route('boqs.index'),
         icon: ListIcon,
     },
     {
         title: 'Customer List',
-        href: '/customers',
+        href: route('customers.index'),
         icon: LucideBookUser,
     },
     {
         title: 'Project List',
-        href: '/projects',
+        href: route('projects.index'),
         icon: ListIcon,
     },
 ];

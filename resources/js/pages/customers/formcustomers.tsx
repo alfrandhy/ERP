@@ -135,7 +135,7 @@ export default function Formcustomer({ ...props }) {
                                 {(isView || isEdit) && customer.customer_logo && (
                                     <div className='grid gap-2'>
                                         <label htmlFor="customer_logo">{isView ? 'Customer' : 'Current Customer'} Logo</label>
-                                        <img src={`/erp/customers/${customer.customer_logo}`} alt="Customer Logo" className='mt-2 max-h-32 w-auto rounded' />
+                                        <img src={asset(`/erp/customers/${customer.customer_logo}`)} alt="Customer Logo" className='mt-2 max-h-32 w-auto rounded' />
                                     </div>
                                 )}
                                 {/* End Image Upload*/}

@@ -10,7 +10,7 @@ import { Eye, PencilIcon, Trash2Icon, PlusIcon } from "lucide-react";
 const breadcrumbs: BreadcrumbItem[] = [
     {
         title: 'Customer List Data',
-        href: '/customers',
+        href: route('customers.index'),
     },
 ];
 
@@ -56,7 +56,7 @@ export default function Indexcustomers({...props}: { customers: Customer[] }) {
                 {/* Add Menu Data */ }
                 <div className='ml-auto'>
                     <Link 
-                        as='Button' 
+                        as='button' 
                         href={route('customers.create')} 
                         className='flex items-center bg-green-500 hover:opacity-85 p-2 rounded-lg text-md text-white'>
                         <PlusIcon className='me-2' /> Add Customer
@@ -88,7 +88,7 @@ export default function Indexcustomers({...props}: { customers: Customer[] }) {
                                     <td className='px-2 py-2 text-center border'>{customer.code}</td>
                                     <td className='px-2 py-2 text-center border'>
                                         {customer.customer_logo && (
-                                            <img src={`/erp/customers/${customer.customer_logo}`} alt={customer.name} className="h-16 w-16 object-cover" />
+                                            <img src={asset(`/erp/customers/${customer.customer_logo}`)} alt={customer.name} className="h-16 w-16 object-cover" />
                                         )}
                                     </td>
                                     <td className='px-2 py-2 text-center border'>{customer.telp}</td>

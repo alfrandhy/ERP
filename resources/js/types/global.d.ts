@@ -1,5 +1,8 @@
 import type { route as routeFn } from 'ziggy-js';
 
 declare global {
-    const route: typeof routeFn;
+    var route: typeof routeFn;
+    var asset: (path: string) => string;
 }
+
+export {};

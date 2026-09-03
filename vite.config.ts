@@ -8,7 +8,7 @@ export default defineConfig({
     build: {
       outDir: 'public/build',
     },
-    base: '/sabatani/public/',
+    base: '/sabatani/public/build/',
     plugins: [
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],

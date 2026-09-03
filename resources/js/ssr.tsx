@@ -13,16 +13,42 @@ createServer((page) =>
         title: (title) => `${title} - ${appName}`,
         resolve: (name) => resolvePageComponent(`./pages/${name}.tsx`, import.meta.glob('./pages/**/*.tsx')),
         setup: ({ App, props }) => {
-            /* eslint-disable */
-            // @ts-expect-error
-            global.route<RouteName> = (name, params, absolute) =>
+            const ziggy = (page.props as any).ziggy;
+
+            ;(global as any).route = (name: string, params?: any, absolute?: boolean) =>
                 route(name, params as any, absolute, {
-                    // @ts-expect-error
-                    ...page.props.ziggy,
-                    // @ts-expect-error
-                    location: new URL(page.props.ziggy.location),
+                    ...ziggy,
+                    location: new URL(ziggy.location),
                 });
-            /* eslint-enable */
+
+            const getSsrAssetBase = () => {
+                if (!ziggy?.location) {
+                    return 'http://202.51.116.189/sabatani/public';
+                }
+
+                const url = new URL(ziggy.location);
+                const path = url.pathname;
+                const publicIndex = path.indexOf('/public');
+
+                if (publicIndex !== -1) {
+                    return `${url.origin}${path.slice(0, publicIndex + 7)}`;
+                }
+
+                return url.origin;
+            };
+
+            const ssrAsset = (path: string) => {
+                if (!path) return path;
+                if (/^(?:https?:)?\/\//.test(path)) {
+                    return path;
+                }
+
+                const normalized = path.startsWith('/') ? path : `/${path}`;
+                const base = getSsrAssetBase();
+                return `${base}${normalized}`.replace(/([^:]\/)\/+/g, '$1');
+            };
+
+            ;(global as any).asset = ssrAsset;
 
             return <App {...props} />;
         },

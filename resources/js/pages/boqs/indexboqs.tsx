@@ -24,6 +24,7 @@ interface Boq {
     qty: number,
     unit: string,
     type: string,
+    image?: string,
     created_at: string,
     updated_at: string
 }
@@ -58,7 +59,7 @@ export default function Indexboqs({...props}: { boqs: Boq[] }) {
                 {/* Add Menu Data */ }
                 <div className='ml-auto'>
                     <Link 
-                        as='Button' 
+                        as='button' 
                         href={route('boqs.create')} 
                         className='flex items-center bg-green-500 hover:opacity-85 p-2 rounded-lg text-md text-white'>
                         <PlusIcon className='me-2' /> Add Data
@@ -97,9 +98,11 @@ export default function Indexboqs({...props}: { boqs: Boq[] }) {
                                     <td className='px-2 py-2 text-center border'>{boq.qty}</td>
                                     <td className='px-2 py-2 text-center border'>{boq.unit}</td>
                                     <td className='px-2 py-2 text-center border'>{boq.type}</td>
-                                    {/* <td className='px-2 py-2 text-center border'>
-                                        <img src='{boq.image}' alt="Product Image" className='h-16 w-16 object-cover' />
-                                    </td> */}
+                                    <td className='px-2 py-2 text-center border'>
+                                        {boq.image && (
+                                            <img src={asset(boq.image)} alt="Product Image" className='h-16 w-16 object-cover' />
+                                        )}
+                                    </td>
                                     <td className='px-2 py-2 text-center border'>{boq.created_at}</td>
                                     <td className='px-2 py-2 text-center border'>{boq.updated_at}</td>
                                     <td className='px-2 py-2 text-center border'>

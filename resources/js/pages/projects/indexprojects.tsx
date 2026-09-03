@@ -10,7 +10,7 @@ import { Eye, PencilIcon, Trash2Icon, PlusIcon } from "lucide-react";
 const breadcrumbs: BreadcrumbItem[] = [
     {
         title: 'Project List',
-        href: '/projects',
+        href: route('projects.index'),
     },
 ];
 
@@ -70,7 +70,7 @@ export default function indexProjects({...props}: { projects: Project[] }) {
                 {/* Add Menu Data */ }
                 <div className='ml-auto'>
                     <Link 
-                        as='Button' 
+                        as='button' 
                         href={route('projects.create')} 
                         className='flex items-center bg-green-500 hover:opacity-85 p-2 rounded-lg text-md text-white'>
                         <PlusIcon className='me-2' /> Add Project
