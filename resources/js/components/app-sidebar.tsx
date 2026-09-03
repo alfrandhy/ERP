@@ -4,7 +4,7 @@ import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem, NavGroup } from '@/types';
 import { Link } from '@inertiajs/react';
-import { ListIcon, LucideBookUser, LucideHome } from 'lucide-react';
+import { ListIcon, LucideBookUser, LucideHome, Users } from 'lucide-react';
 import AppLogo from './app-logo';
 
 const mainNavItems: NavItem[] = [
@@ -27,6 +27,11 @@ const mainNavItems: NavItem[] = [
         title: 'Project List',
         href: route('projects.index'),
         icon: ListIcon,
+    },
+    {
+        title: 'User List',
+        href: route('users.index'),
+        icon: Users,
     },
 ];
 

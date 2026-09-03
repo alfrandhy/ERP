@@ -5,7 +5,7 @@ import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState, useEffect } from "react";
-import { Eye, PencilIcon, Trash2Icon, PlusIcon } from "lucide-react";
+import { Download, Eye, PencilIcon, Trash2Icon, PlusIcon } from "lucide-react";
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -68,7 +68,13 @@ export default function indexProjects({...props}: { projects: Project[] }) {
                 )}
                 {/* End Alert */ }
                 {/* Add Menu Data */ }
-                <div className='ml-auto'>
+                <div className='ml-auto flex gap-2'>
+                    <a
+                        href={route('projects.export')}
+                        className='flex items-center rounded-lg bg-sky-600 p-2 text-md text-white hover:opacity-85'
+                    >
+                        <Download className='me-2' /> Export CSV
+                    </a>
                     <Link 
                         as='button' 
                         href={route('projects.create')} 

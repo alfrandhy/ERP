@@ -3,6 +3,7 @@
 use App\Http\Controllers\BoqController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -19,8 +20,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     })->name('dashboard');
 
     Route::resource('customers', CustomerController::class);
+    Route::get('projects/export', [ProjectController::class, 'export'])->name('projects.export');
     Route::resource('projects', ProjectController::class);
     Route::resource('boqs', BoqController::class);
+    Route::resource('users', UserController::class)->only(['index', 'edit', 'update', 'destroy']);
 });
 
 require __DIR__.'/settings.php';

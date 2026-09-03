@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('projects', function (Blueprint $table) {
             $table->id();
             $table->string('projectcode')->unique('projectcode'); // Unique project code
+            $table->foreignId('customer_id')->nullable()->constrained('customers')->nullOnDelete();
             $table->string('customername'); // This will reference the name in customers table
             $table->text('descriptionwork');
             $table->string('projectcategory');

@@ -11,11 +11,8 @@ class Customer extends Model
         'name', 'code', 'customer_logo', 'customer_logo_originalname', 'telp', 'address'
     ];
 
-    public function customerProject(): HasMany
+    public function projects(): HasMany
     {
-        // If using customer ID:
-        // return $this->hasMany(CustomerDetail::class);
-        // If using customer name:
-        return $this->hasMany(Project::class, 'customername', 'name');
+        return $this->hasMany(Project::class);
     }
 }

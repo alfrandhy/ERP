@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Project;
+use App\Models\Customer;
 use Exception;
 use Inertia\Inertia;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use App\Http\Requests\ProjectFormRequest;
 use Illuminate\Support\Facades\Log;
 
@@ -17,10 +19,11 @@ class ProjectController extends Controller
      */
     public function index()
     {
-        $projects = Project::latest()->get()->map(fn($project) => [
+        $projects = Project::with('customer')->latest()->get()->map(fn($project) => [
             'id' => $project->id,
             'projectcode' => $project->projectcode,
-            'customername' => $project->customername,
+            'customer_id' => $project->customer_id,
+            'customername' => $project->customer?->name ?? $project->customername,
             'descriptionwork' => $project->descriptionwork,
             'projectcategory' => $project->projectcategory,
             'pono' => $project->pono,
@@ -39,11 +42,42 @@ class ProjectController extends Controller
             'top3' => $project->top3,
             'top4' => $project->top4,
             'projectperformance' => $project->projectperformance,
-            'created_at' => $customer->created_at->format('dMy h:m'),
-            'updated_at' => $customer->updated_at->format('dMy h:m'),
+            'created_at' => $project->created_at?->format('dMy H:i'),
+            'updated_at' => $project->updated_at?->format('dMy H:i'),
         ]);
         return Inertia::render('projects/indexprojects', [
             'projects' => $projects,
+        ]);
+    }
+
+    public function export(): StreamedResponse
+    {
+        $columns = [
+            'id', 'projectcode', 'customer_id', 'customername', 'descriptionwork', 'projectcategory',
+            'pono', 'sino', 'podate', 'orderdatereceived', 'month', 'year',
+            'deliverydateaccordingtopo', 'deliverydate', 'remark', 'location',
+            'lastpayment', 'top1', 'top2', 'top3', 'top4', 'projectperformance',
+            'created_at', 'updated_at',
+        ];
+
+        return response()->streamDownload(function () use ($columns) {
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, $columns);
+
+            Project::with('customer')->orderBy('id')->chunk(500, function ($projects) use ($handle, $columns) {
+                foreach ($projects as $project) {
+                    fputcsv($handle, array_map(
+                        fn (string $column) => $column === 'customername'
+                            ? ($project->customer?->name ?? $project->customername)
+                            : $project->{$column},
+                        $columns,
+                    ));
+                }
+            });
+
+            fclose($handle);
+        }, 'projects-' . now()->format('Y-m-d-His') . '.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
     }
 
@@ -52,15 +86,21 @@ class ProjectController extends Controller
      */
     public function create()
     {
-        //
+        return Inertia::render('projects/formprojects', [
+            'customers' => Customer::query()->orderBy('name')->get(['id', 'name']),
+        ]);
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(ProjectFormRequest $request)
     {
-        //
+        $validated = $request->validated();
+        $validated['customername'] = Customer::findOrFail($validated['customer_id'])->name;
+        Project::create($validated);
+
+        return redirect()->route('projects.index')->with('success', 'Project created.');
     }
 
     /**
@@ -68,7 +108,11 @@ class ProjectController extends Controller
      */
     public function show(Project $project)
     {
-        //
+        return Inertia::render('projects/formprojects', [
+            'project' => $project->load('customer'),
+            'isView' => true,
+            'customers' => Customer::query()->orderBy('name')->get(['id', 'name']),
+        ]);
     }
 
     /**
@@ -76,15 +120,23 @@ class ProjectController extends Controller
      */
     public function edit(Project $project)
     {
-        //
+        return Inertia::render('projects/formprojects', [
+            'project' => $project->load('customer'),
+            'isEdit' => true,
+            'customers' => Customer::query()->orderBy('name')->get(['id', 'name']),
+        ]);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Project $project)
+    public function update(ProjectFormRequest $request, Project $project)
     {
-        //
+        $validated = $request->validated();
+        $validated['customername'] = Customer::findOrFail($validated['customer_id'])->name;
+        $project->update($validated);
+
+        return redirect()->route('projects.index')->with('success', 'Project updated.');
     }
 
     /**
@@ -92,6 +144,8 @@ class ProjectController extends Controller
      */
     public function destroy(Project $project)
     {
-        //
+        $project->delete();
+
+        return redirect()->route('projects.index')->with('success', 'Project deleted.');
     }
 }
