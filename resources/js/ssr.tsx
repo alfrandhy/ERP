@@ -23,7 +23,7 @@ createServer((page) =>
 
             const getSsrAssetBase = () => {
                 if (!ziggy?.location) {
-                    return 'http://202.51.116.189/sabatani/public';
+                    return 'http://202.51.116.189/public';
                 }
 
                 const url = new URL(ziggy.location);

@@ -8,12 +8,12 @@ use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
+// Keep the Nextcloud installation outside the Laravel application.
+Route::redirect('/snc', '/snc/');
+
 Route::get('/', function () {
     return Inertia::render('welcome');
 })->name('home');
-
-// Keep the Nextcloud installation outside the Laravel application.
-Route::redirect('/snc', '/snc/');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
