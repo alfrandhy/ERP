@@ -26,7 +26,7 @@ class CustomerFormRequest extends FormRequest
         return [
             'name'                          => 'required|string|max:255',
             'code'                          => [
-                'required',
+                'nullable',
                 'string',
                 'max:255',
                 Rule::unique('customers')->ignore($this->customer), // Important part
@@ -41,7 +41,6 @@ class CustomerFormRequest extends FormRequest
     public function messages() : array {
         return [
             'name.required'         => 'Define the customer name',
-            'code.required'         => 'Define the code for this customer',
             'code.unique'           => 'Customer Code was used by other Customer, use another Code!',
             'customer_logo.image'   => 'The Upload Image only can import Image File (!peg,jpg,png!)',
             'customer_logo.mimes'   => 'The Upload Image cant imported only can import (!peg,jpg,png!)',

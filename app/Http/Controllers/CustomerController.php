@@ -72,7 +72,7 @@ class CustomerController extends Controller
 
             $customer = Customer::create([
                 'name' => $request->name,
-                'code' => strtoupper($request->code),
+                'code' => $request->code === null ? null : strtoupper($request->code),
                 'telp' => $request->telp,
                 'address' => $request->address,
                 'customer_logo' => $filename ?? null,         
