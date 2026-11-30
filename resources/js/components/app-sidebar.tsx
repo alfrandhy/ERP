@@ -1,10 +1,9 @@
-import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
-import { type NavItem, NavGroup } from '@/types';
+import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/react';
-import { ListIcon, LucideBookUser, LucideHome, Users } from 'lucide-react';
+import { Clock3, ListIcon, LucideBookUser, LucideHome, Users } from 'lucide-react';
 import AppLogo from './app-logo';
 
 const mainNavItems: NavItem[] = [
@@ -32,6 +31,11 @@ const mainNavItems: NavItem[] = [
         title: 'User List',
         href: route('users.index'),
         icon: Users,
+    },
+    {
+        title: 'Attendance',
+        href: route('attendance.create'),
+        icon: Clock3,
     },
 ];
 

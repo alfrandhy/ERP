@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\BoqController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
@@ -14,6 +15,9 @@ Route::redirect('/snc', '/snc/');
 Route::get('/', function () {
     return Inertia::render('welcome');
 })->name('home');
+
+Route::get('attendance', [AttendanceController::class, 'create'])->name('attendance.create');
+Route::post('attendance', [AttendanceController::class, 'store'])->middleware('throttle:5,1')->name('attendance.store');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
