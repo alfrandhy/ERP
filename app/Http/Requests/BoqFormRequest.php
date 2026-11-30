@@ -22,7 +22,7 @@ class BoqFormRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'projectcode'   => 'required|string|max:255',
+            'projectcode'   => 'required|string|max:255|exists:projects,projectcode',
             'partno'        => 'required|string|max:255',
             'description'   => 'required|string',
             'material'      => 'required|string|max:255',

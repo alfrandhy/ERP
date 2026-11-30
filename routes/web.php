@@ -5,6 +5,7 @@ use App\Http\Controllers\BoqController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\PurchaseRequestController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,8 +24,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::resource('customers', CustomerController::class);
     Route::get('projects/export', [ProjectController::class, 'export'])->name('projects.export');
+    Route::post('projects/import', [ProjectController::class, 'import'])->name('projects.import');
     Route::resource('projects', ProjectController::class);
+    Route::post('boqs/import', [BoqController::class, 'import'])->name('boqs.import');
     Route::resource('boqs', BoqController::class);
+    Route::get('purchase-requests/{purchase_request}/files/{file}', [PurchaseRequestController::class, 'download'])
+        ->name('purchase-requests.files.download');
+    Route::post('purchase-requests/{purchase_request}/generate-pdf', [PurchaseRequestController::class, 'generatePdf'])
+        ->name('purchase-requests.generate-pdf');
+    Route::resource('purchase-requests', PurchaseRequestController::class);
     Route::resource('users', UserController::class)->only(['index', 'edit', 'update', 'destroy']);
 });
 

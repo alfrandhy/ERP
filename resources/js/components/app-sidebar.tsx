@@ -3,7 +3,7 @@ import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/react';
-import { Clock3, ListIcon, LucideBookUser, LucideHome, Users } from 'lucide-react';
+import { ClipboardList, Clock3, ListIcon, LucideBookUser, LucideHome, Users } from 'lucide-react';
 import AppLogo from './app-logo';
 
 const mainNavItems: NavItem[] = [
@@ -26,6 +26,11 @@ const mainNavItems: NavItem[] = [
         title: 'Project List',
         href: route('projects.index'),
         icon: ListIcon,
+    },
+    {
+        title: 'Purchase Requests',
+        href: route('purchase-requests.index'),
+        icon: ClipboardList,
     },
     {
         title: 'User List',

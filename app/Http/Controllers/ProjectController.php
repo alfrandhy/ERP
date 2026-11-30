@@ -11,6 +11,9 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use App\Http\Requests\ProjectFormRequest;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Validator;
 use Carbon\Carbon;
 
 class ProjectController extends Controller
@@ -49,6 +52,163 @@ class ProjectController extends Controller
         return Inertia::render('projects/indexprojects', [
             'projects' => $projects,
         ]);
+    }
+
+    public function import(Request $request)
+    {
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:csv,txt', 'max:10240'],
+        ]);
+
+        $handle = fopen($request->file('file')->getRealPath(), 'r');
+        if ($handle === false) {
+            throw ValidationException::withMessages(['file' => 'The uploaded CSV file could not be read.']);
+        }
+
+        $requiredHeaders = [
+            'projectcode', 'customername', 'descriptionwork', 'projectcategory', 'pono', 'sino',
+            'podate', 'orderdatereceived', 'month', 'year', 'deliverydateaccordingtopo',
+            'deliverydate', 'location', 'lastpayment'
+        ];
+        $dateHeaders = ['podate', 'orderdatereceived', 'deliverydateaccordingtopo', 'deliverydate'];
+
+        try {
+            $headerRow = fgetcsv($handle, 0, ',', '"', '\\');
+            if ($headerRow === false) {
+                throw ValidationException::withMessages(['file' => 'The CSV file is empty.']);
+            }
+
+            $headerRow[0] = preg_replace('/^\xEF\xBB\xBF/', '', (string) $headerRow[0]);
+            $headers = array_map(static fn ($header) => strtolower(trim((string) $header)), $headerRow);
+
+            if (count($headers) !== count(array_unique($headers))) {
+                throw ValidationException::withMessages(['file' => 'The CSV file contains duplicate column headers.']);
+            }
+
+            $missingHeaders = array_diff($requiredHeaders, $headers);
+            if ($missingHeaders !== []) {
+                throw ValidationException::withMessages([
+                    'file' => 'Missing required CSV columns: ' . implode(', ', $missingHeaders) . '.',
+                ]);
+            }
+
+            $customers = Customer::query()->get(['id', 'name'])->keyBy(
+                static fn (Customer $customer) => strtolower(trim($customer->name)),
+            );
+            $existingProjectCodes = Project::query()->pluck('projectcode')->flip();
+            $seenProjectCodes = [];
+            $records = [];
+            $recordNumber = 1;
+
+            while (($row = fgetcsv($handle, 0, ',', '"', '\\')) !== false) {
+                $recordNumber++;
+                $values = array_map(static function ($value) {
+                    $value = (string) ($value ?? '');
+                    if (!mb_check_encoding($value, 'UTF-8')) {
+                        $value = mb_convert_encoding($value, 'UTF-8', 'Windows-1252');
+                    }
+
+                    return trim($value);
+                }, $row);
+
+                if (count($values) === 1 && $values[0] === '') {
+                    continue;
+                }
+
+                if (count($values) !== count($headers)) {
+                    throw ValidationException::withMessages([
+                        'file' => "CSV record {$recordNumber} has a different number of values than the header.",
+                    ]);
+                }
+
+                if (count($records) >= 5000) {
+                    throw ValidationException::withMessages(['file' => 'The CSV file cannot contain more than 5,000 projects.']);
+                }
+
+                $data = array_combine($headers, $values);
+                $validator = Validator::make($data, [
+                    'projectcode' => ['required', 'string', 'max:255'],
+                    'customername' => ['required', 'string', 'max:255'],
+                    'descriptionwork' => ['string'],
+                    'projectcategory' => ['string', 'max:255'],
+                    'pono' => ['string', 'max:255'],
+                    'sino' => ['string', 'max:255'],
+                    'podate' => ['string', 'max:255'],
+                    'orderdatereceived' => ['string', 'max:255'],
+                    'month' => ['string', 'max:255'],
+                    'year' => ['string', 'max:255'],
+                    'deliverydateaccordingtopo' => ['string', 'max:255'],
+                    'deliverydate' => ['string', 'max:255'],
+                    'remark' => ['string', 'max:255'],
+                    'location' => ['string', 'max:255'],
+                    'lastpayment' => ['string', 'max:255'],
+                    'top1' => ['string', 'max:255'],
+                    'top2' => ['string', 'max:255'],
+                    'top3' => ['string', 'max:255'],
+                    'top4' => ['string', 'max:255'],
+                    'projectperformance' => ['string', 'max:255'],
+                ]);
+
+                if ($validator->fails()) {
+                    throw ValidationException::withMessages([
+                        'file' => "CSV record {$recordNumber}: " . $validator->errors()->first(),
+                    ]);
+                }
+
+                foreach ($dateHeaders as $dateHeader) {
+                    if ($data[$dateHeader] === '') {
+                        continue;
+                    }
+
+                    $normalizedDate = $this->normalizeCsvDate($data[$dateHeader]);
+                    if ($normalizedDate === null) {
+                        throw ValidationException::withMessages([
+                            'file' => "CSV record {$recordNumber}: {$dateHeader} must be YYYY-MM-DD or D-M-YY.",
+                        ]);
+                    }
+
+                    $data[$dateHeader] = $normalizedDate;
+                }
+
+                $customer = $customers->get(strtolower($data['customername']));
+                if ($customer === null) {
+                    throw ValidationException::withMessages([
+                        'file' => "CSV record {$recordNumber}: customer \"{$data['customername']}\" was not found.",
+                    ]);
+                }
+
+                $projectCode = $data['projectcode'];
+                if (isset($existingProjectCodes[$projectCode]) || isset($seenProjectCodes[$projectCode])) {
+                    throw ValidationException::withMessages([
+                        'file' => "CSV record {$recordNumber}: project code \"{$projectCode}\" already exists or is duplicated in the file.",
+                    ]);
+                }
+
+                $seenProjectCodes[$projectCode] = true;
+                $records[] = [
+                    ...$data,
+                    'customer_id' => $customer->id,
+                    'customername' => $customer->name,
+                ];
+            }
+        } finally {
+            fclose($handle);
+        }
+
+        if ($records === []) {
+            throw ValidationException::withMessages(['file' => 'The CSV file does not contain any project rows.']);
+        }
+
+        DB::transaction(function () use ($records) {
+            foreach ($records as $record) {
+                Project::create($record);
+            }
+        });
+
+        $count = count($records);
+
+        return redirect()->route('projects.index')
+            ->with('success', "Imported {$count} project" . ($count === 1 ? '' : 's') . '.');
     }
 
     public function export(): StreamedResponse
@@ -154,6 +314,29 @@ class ProjectController extends Controller
         } while (Project::where('projectcode', $projectCode)->exists());
 
         return $projectCode;
+    }
+
+    private function normalizeCsvDate(string $value): ?string
+    {
+        if (preg_match('/^(\d{4})-(\d{1,2})-(\d{1,2})$/', $value, $matches)) {
+            [, $year, $month, $day] = $matches;
+        } elseif (preg_match('/^(\d{1,2})-(\d{1,2})-(\d{2}|\d{4})$/', $value, $matches)) {
+            [, $day, $month, $year] = $matches;
+            if (strlen($year) === 2) {
+                $twoDigitYear = (int) $year;
+                $year = (string) ($twoDigitYear < 70 ? 2000 + $twoDigitYear : 1900 + $twoDigitYear);
+            }
+        } else {
+            return null;
+        }
+
+        $year = (int) $year;
+        $month = (int) $month;
+        $day = (int) $day;
+
+        return checkdate($month, $day, $year)
+            ? sprintf('%04d-%02d-%02d', $year, $month, $day)
+            : null;
     }
 
     /**
