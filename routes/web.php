@@ -7,13 +7,12 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 // Keep the Nextcloud installation outside the Laravel application.
 Route::redirect('/snc', '/snc/');
 
 Route::get('/', function () {
-    return Inertia::render('welcome');
+    return view('welcome');
 })->name('home');
 
 Route::get('attendance', [AttendanceController::class, 'create'])->name('attendance.create');

@@ -1,0 +1,294 @@
+:root {
+    --primary-color: #004a99;
+    --secondary-color: #ffcc00;
+    --text-dark: #333;
+    --text-light: #f4f4f4;
+    --white: #ffffff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    color: var(--text-dark);
+    line-height: 1.6;
+    scroll-behavior: smooth;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* Navigation */
+nav {
+    background: var(--white);
+    padding: 20px 0;
+    position: fixed;
+    width: 100%;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.nav-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+.logo span {
+    color: var(--text-dark);
+}
+
+.nav-links {
+    display: flex;
+    list-style: none;
+    align-items: center;
+}
+
+.nav-links li a {
+    text-decoration: none;
+    color: var(--text-dark);
+    margin: 0 15px;
+    font-weight: 500;
+    transition: 0.3s;
+}
+
+.nav-links li a:hover {
+    color: var(--primary-color);
+}
+
+.btn-login {
+    background: var(--primary-color);
+    color: white !important;
+    padding: 8px 20px;
+    border-radius: 5px;
+}
+
+.btn-attendance {
+    background: var(--secondary-color);
+    color: var(--text-dark) !important;
+}
+
+/* Hero Section */
+.hero {
+    height: 100vh;
+    background: linear-gradient(rgba(0, 74, 153, 0.8), rgba(0, 0, 0, 0.6)), url('/media/PT-SGS.jpeg') no-repeat;
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+    color: var(--white);
+    text-align: center;
+    padding-top: 80px;
+}
+
+.hero h1 {
+    font-size: 3.5rem;
+    margin-bottom: 20px;
+    font-weight: 700;
+}
+
+.hero p {
+    font-size: 1.2rem;
+    margin-bottom: 30px;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.btn-main, .btn-outline {
+    padding: 15px 35px;
+    text-decoration: none;
+    border-radius: 5px;
+    font-weight: 600;
+    display: inline-block;
+    margin: 10px;
+}
+
+.btn-main {
+    background: var(--secondary-color);
+    color: #333;
+}
+
+.btn-outline {
+    border: 2px solid var(--white);
+    color: var(--white);
+}
+
+/* About & Services */
+section {
+    padding: 100px 0;
+}
+
+.section-title {
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.underline {
+    width: 60px;
+    height: 4px;
+    background: var(--secondary-color);
+    margin: 10px auto;
+}
+
+.services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 30px;
+}
+
+.service-card {
+    background: #f9f9f9;
+    padding: 40px;
+    text-align: center;
+    border-radius: 10px;
+    transition: 0.3s;
+}
+
+.service-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
+.service-card i {
+    font-size: 3rem;
+    color: var(--primary-color);
+    margin-bottom: 20px;
+}
+
+/* Contact & Footer */
+.contact {
+    background: #003366;
+    color: white;
+    text-align: center;
+}
+
+footer {
+    background: #222;
+    color: white;
+    padding: 30px 0;
+    text-align: center;
+}
+
+/* Contact GRID */
+.contact-box p i {
+    color: #3e4095;                           /* Warna biru sgs untuk ikon di bagian atas */
+    font-size: 20px;
+    margin-right: 10px;
+}
+.contact-box p a {
+    color: #fff;
+    text-decoration: none;
+    font-weight: bold;
+}
+.contact-box p a:hover {
+    color: #3e4095; /* Warna kuning saat hover untuk menonjolkan link */
+}
+/* Pengaturan teks sub-judul di atas grid */
+.contact-subtitle {
+    margin-bottom: 40px;
+    color: #fff;
+}
+
+/* Membuat Container Menjadi Grid 3 Kolom */
+.contact-details {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); /* Membagi 3 kolom sama rata secara horizontal */
+    gap: 40px;                             /* Jarak horizontal antar kolom */
+    text-align: left;                      /* Rata kiri seperti pada website asli */
+    margin-top: 30px;
+}
+
+/* Pengaturan masing-masing kolom */
+.contact-item {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Pengaturan Judul Kolom (Sama seperti Head Office / Workshop) */
+.contact-item h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #fff;                           /* Warna hitam tegas */
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;                             /* Jarak antara ikon dan teks judul */
+}
+
+/* Pengaturan Isi Teks Alamat/Kontak */
+.contact-item p {
+    font-size: 14px;
+    color: #888;                           /* Warna abu-abu gelap agar nyaman dibaca */
+    line-height: 1.6;
+    margin: 0;
+    word-break: break-word;                /* Mencegah teks email panjang merusak layout */
+}
+.contact-item p a {
+    font-size: 16px;
+    color: #999;                           /* Warna abu-abu gelap agar nyaman dibaca */
+    line-height: 1.6;
+    margin: 0;
+    word-break: break-word;
+    text-decoration: none;
+    font-weight: bold;
+}
+.contact-item p a:hover {
+    color: #cc0000;                        /* Warna merah saat hover untuk menonjolkan link */
+}
+
+/* Pengaturan Ikon */
+.contact-item p i {
+    color: #cc0000;                        /* Menggunakan aksen merah (bisa diganti sesuai tema) */
+    font-size: 18px;
+}
+
+/* Go to Top Button Styling */
+#topBtn {
+    display: none; /* Hidden by default */
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 99;
+    border: none;
+    outline: none;
+    background-color: #3e4095; /* Warna biru sgs untuk tombol */
+    color: white;
+    cursor: pointer;
+    padding: 15px;
+    border-radius: 50%;
+    font-size: 18px;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.2);
+    transition: background-color 0.3s;
+}
+#topBtn:hover {
+    background-color: #0056b3;
+}
+
+/* Responsif: Otomatis berubah menjadi 1 kolom vertikal saat dibuka di Handphone */
+@media (max-width: 768px) {
+    .contact-details {
+        grid-template-columns: 1fr;        /* Menjadi 1 kolom ke bawah */
+        gap: 30px;                         /* Jarak antar kolom saat menumpuk */
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .hero h1 { font-size: 2.2rem; }
+    .nav-links { display: none; }
+}

@@ -1,5 +1,5 @@
-import { Head, useForm, usePage } from '@inertiajs/react';
-import { Camera, CheckCircle2, Clock3, LoaderCircle, MapPin, ShieldCheck } from 'lucide-react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { ArrowLeft, Camera, CheckCircle2, Clock3, LoaderCircle, MapPin, ShieldCheck } from 'lucide-react';
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 
 const todayLocal = () => {
@@ -96,6 +96,13 @@ export default function CreateAttendance() {
             <Head title="Employee Attendance" />
             <main className="min-h-screen bg-slate-100 px-4 py-8 text-slate-900 sm:py-12">
                 <div className="mx-auto max-w-2xl">
+                    <Link
+                        href="/"
+                        className="mb-5 inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-amber-400 hover:text-slate-950"
+                    >
+                        <ArrowLeft size={16} />
+                        Back to Home
+                    </Link>
                     <header className="mb-6 flex items-center gap-3">
                         <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-400 text-slate-950">
                             <Clock3 size={25} />

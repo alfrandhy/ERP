@@ -9,17 +9,17 @@ import { type PropsWithChildren } from 'react';
 const sidebarNavItems: NavItem[] = [
     {
         title: 'Profile',
-        href: route('settings.profile'),
+        href: route('profile.edit'),
         icon: null,
     },
     {
         title: 'Password',
-        href: route('settings.password'),
+        href: route('password.edit'),
         icon: null,
     },
     {
         title: 'Appearance',
-        href: route('settings.appearance'),
+        href: route('appearance'),
         icon: null,
     },
 ];

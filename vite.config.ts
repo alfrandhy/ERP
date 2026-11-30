@@ -6,9 +6,8 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
     build: {
-      outDir: 'public/build',
+        outDir: 'public/build',
     },
-    base: '/public/build/',
     plugins: [
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],
