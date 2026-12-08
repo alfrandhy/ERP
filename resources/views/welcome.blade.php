@@ -23,7 +23,7 @@
                 <li><a href="#about">Tentang Kami</a></li>
                 <li><a href="#services">Layanan</a></li>
                 <li><a href="#contact">Kontak</a></li>
-                <li><a href="{{ route('attendance.create') }}" class="btn-login btn-attendance">Absensi</a></li>
+                <!-- <li><a href="{{ route('attendance.create') }}" class="btn-login btn-attendance">Absensi</a></li> -->
                 @auth
                     <li><a href="{{ route('dashboard') }}" class="btn-login">ERP Dashboard</a></li>
                 @else
